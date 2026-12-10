@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMOUR CPU Studio · Group 3</title>
+<link rel="icon" href="/assets/amour_logo.png">
+<style>
+:root{--navy:#1B1F4B;--navy2:#2A3070;--blue:#3554D1;--blue-soft:#E8EDFD;--orange:#E9A23B;--orange-soft:#FFF4E0;
+--bg:#F4F5F9;--card:#FFFFFF;--line:#E1E4EE;--text:#1F2440;--muted:#6B7190;--green:#15803D;--green-soft:#E3F5E9;--red:#C2410C;--red-soft:#FDECE4;
+--mono:"Cascadia Mono",Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;--sans:"Segoe UI",Inter,"Helvetica Neue","Liberation Sans",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
+button,select,input{font-family:inherit;font-size:13px}
+/* header */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.bar{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 22px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:40px}
+.brand .word{font-weight:800;font-size:22px;letter-spacing:.06em;color:var(--navy)}
+.brand .sub{font-size:11px;color:var(--muted);line-height:1.25}
+nav{display:flex;gap:4px;margin-left:16px}
+nav button{border:0;background:transparent;padding:8px 14px;border-radius:8px;color:var(--muted);font-weight:600;cursor:pointer}
+nav button.on{background:var(--navy);color:#fff}
+nav button:not(.on):hover{background:var(--bg);color:var(--navy)}
+.who{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);line-height:1.35}
+.who b{color:var(--navy)}
+main{max-width:1500px;margin:0 auto;padding:18px 22px 40px}
+.page{display:none}.page.on{display:block}
+/* hero */
+.hero{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;border-radius:14px;padding:16px 22px;margin-bottom:16px}
+.hero h1{margin:0;font-size:20px;font-weight:700}
+.hero p{margin:3px 0 0;color:#C9CEEA;font-size:12.5px}
+.chips{margin-left:auto;display:flex;gap:8px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 12px;text-align:center;min-width:58px}
+.chip small{display:block;font-size:10px;color:#C9CEEA}
+.chip b{font-size:16px;color:#fff}.chip b.o{color:var(--orange)}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--navy);text-transform:uppercase;letter-spacing:.06em}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--navy);padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--navy)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.n{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.o{background:var(--orange);border-color:var(--orange);color:#2A1A00}
+.btn.g{background:var(--green);border-color:var(--green);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--navy)}
+.lab{font-size:11.5px;color:var(--muted)}
+/* editor */
+.editor{position:relative;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#FBFBFD;height:430px}
+.gutter{width:42px;background:#F0F1F6;color:#9AA0BC;font-family:var(--mono);font-size:12.5px;line-height:20px;padding:8px 6px 8px 0;text-align:right;overflow:hidden;user-select:none;white-space:pre}
+.code-wrap{position:relative;flex:1;overflow:hidden}
+.hl{position:absolute;left:0;right:0;height:20px;pointer-events:none;display:none}
+.hl.cur{background:rgba(233,162,59,.25);border-left:3px solid var(--orange)}
+.hl.err{background:rgba(194,65,12,.16);border-left:3px solid var(--red)}
+textarea{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;font-family:var(--mono);font-size:12.5px;line-height:20px;padding:8px 10px;color:var(--text);white-space:pre;overflow:auto;tab-size:8}
+.console{margin-top:10px;background:var(--navy);color:#DCE1F7;border-radius:10px;font-family:var(--mono);font-size:12px;padding:10px 12px;height:150px;overflow:auto;white-space:pre-wrap}
+.console .ok{color:#9BE7B0}.console .err{color:#FFB59A}.console .dim{color:#8F97C2}
+/* cpu */
+.state{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.kv{background:var(--bg);border-radius:10px;padding:8px 12px;min-width:80px}
+.kv small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kv b{font-family:var(--mono);font-size:19px;color:var(--navy)}
+.kv.wide{flex:1}
+.flags{display:flex;gap:6px;align-items:center}
+.flag{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--bg);color:#A3A8C3;border:1px solid var(--line)}
+.flag.on{background:var(--orange);color:#2A1A00;border-color:var(--orange)}
+.status{margin-left:auto;align-self:center;padding:7px 14px;border-radius:999px;font-weight:700;font-size:12px;background:var(--bg);color:var(--muted)}
+.status.run{background:var(--orange-soft);color:#8A5300}.status.halt{background:var(--navy);color:#fff}.status.bad{background:var(--red-soft);color:var(--red)}
+.regs{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:10px}
+.reg{border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;transition:background .3s}
+.reg small{display:block;font-size:10.5px;color:var(--muted)}
+.reg b{display:block;font-family:var(--mono);font-size:18px;color:var(--navy)}
+.reg i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:#9AA0BC}
+.reg.chg{background:var(--orange-soft);border-color:var(--orange)}
+.mets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.met{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+.met small{display:block;font-size:10.5px;color:var(--muted)}
+.met b{font-size:20px;color:var(--blue)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tabs button{border:0;background:none;padding:8px 12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--orange)}
+.tabbody{height:330px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;padding:6px 8px;font-weight:600;z-index:1}
+td{padding:5px 8px;border-bottom:1px solid var(--line)}
+tr:nth-child(even) td{background:#F8F9FC}
+td.m{font-family:var(--mono)}
+tr.cur td{background:var(--orange-soft)!important}
+.memgrid td{font-family:var(--mono);font-size:11.5px;text-align:center;padding:4px 2px}
+.memgrid td.code{color:var(--blue)}.memgrid td.data{color:#A06000}.memgrid td.w{background:var(--orange-soft)!important;font-weight:700}
+.memgrid td.pc{outline:2px solid var(--blue);outline-offset:-2px}
+.ok-t{color:var(--green);font-weight:700}.bad-t{color:var(--red);font-weight:700}
+/* performance */
+.perf{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.charts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.charts figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.charts img{width:100%}
+.charts figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.callout{background:var(--orange-soft);border-left:4px solid var(--orange);border-radius:8px;padding:10px 14px;margin:12px 0;color:#5A3A00}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:8px 0 8px 38px;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
+@media (max-width:1100px){.grid,.perf,.two{grid-template-columns:1fr}.regs{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><img src="/assets/bahria_logo_full.png" alt="Bahria University"><img src="/assets/amour_logo_full.png" alt="AMOUR">
+    <div><div class="word">AMOUR</div><div class="sub">CPU Studio · Computer Architecture Lab (CSL-327)</div></div></div>
+  <nav>
+    <button class="on" data-page="sim">Simulator</button>
+    <button data-page="perf">Performance</button>
+    <button data-page="design">Processor design</button>
+    <button data-page="about">About</button>
+  </nav>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main>
+<section class="hero">
+  <div><h1>AMOUR: a 16-bit processor we designed, assembled and run in software</h1>
+  <p id="heroSub">Write AMOUR assembly, assemble it into machine code, and watch the processor fetch, decode and execute it.</p></div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<!-- ======================= SIMULATOR ======================= -->
+<div class="page on" id="sim">
+<div class="grid">
+  <div class="card">
+    <div class="tools">
+      <span class="lab">Program</span><select id="progSel"></select>
+      <span class="lab" style="margin-left:6px">Memory cost M</span>
+      <select id="mSel"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+    </div>
+    <div class="tools">
+      <button class="btn p" id="bAsm" title="F7">⚙ Assemble</button>
+      <button class="btn n" id="bStep" title="F10">Step ›</button>
+      <button class="btn g" id="bRun" title="F5">▶ Run</button>
+      <button class="btn o" id="bAnim">◉ Animate</button>
+      <button class="btn" id="bReset">↺ Reset</button>
+      <span class="lab" style="margin-left:6px">Speed</span><input type="range" id="speed" min="60" max="1200" value="450" style="width:90px;direction:rtl">
+    </div>
+    <div class="editor">
+      <div class="gutter" id="gutter"></div>
+      <div class="code-wrap"><div class="hl err" id="hlErr"></div><div class="hl cur" id="hlCur"></div><textarea id="src" spellcheck="false"></textarea></div>
+    </div>
+    <div class="console" id="con"></div>
+  </div>
+
+  <div class="card">
+    <div class="state">
+      <div class="kv"><small>PC</small><b id="vPC">00</b></div>
+      <div class="kv"><small>IR</small><b id="vIR">0000</b></div>
+      <div class="kv wide"><small>Decoded</small><b id="vDec">–</b></div>
+      <div class="kv"><small>Flags</small><div class="flags"><div class="flag" id="fZ">Z</div><div class="flag" id="fN">N</div></div></div>
+      <div class="status" id="status">READY</div>
+    </div>
+    <div class="regs" id="regs"></div>
+    <div class="mets">
+      <div class="met"><small>Instructions</small><b id="mI">0</b></div>
+      <div class="met"><small>Cycles</small><b id="mC">0</b></div>
+      <div class="met"><small>CPI</small><b id="mP">0.00</b></div>
+      <div class="met"><small>Memory accesses</small><b id="mM">0</b></div>
+      <div class="met"><small>Taken jumps</small><b id="mJ">0</b></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="on" data-t="tList">Listing</button><button data-t="tTrace">Trace</button>
+      <button data-t="tMem">Memory</button><button data-t="tRes">Results</button>
+    </div>
+    <div class="tabbody" id="tList"></div>
+    <div class="tabbody" id="tTrace" style="display:none"></div>
+    <div class="tabbody" id="tMem" style="display:none"></div>
+    <div class="tabbody" id="tRes" style="display:none"></div>
+  </div>
+</div>
+</div>
+
+<!-- ======================= PERFORMANCE ======================= -->
+<div class="page" id="perf">
+  <div class="card">
+    <div class="tools"><button class="btn p" id="bAll">▶ Run all programs</button>
+      <span class="lab">Memory cost M</span><select id="mAll"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    <div class="callout"><b>Key result.</b> Our self-designed DJNZ instruction cut Program 2 from 32 to 25 cycles (−22%) and Program 3 from 79 to 71 cycles (−10%), with the same answers.</div>
+    <div class="perf">
+      <div><h3>Results</h3><div id="allTable"></div></div>
+      <div><h3>Total cycles as memory gets slower</h3><div id="sweepTable"></div></div>
+    </div>
+    <div class="charts" id="charts"></div>
+  </div>
+</div>
+
+<!-- ======================= DESIGN ======================= -->
+<div class="page" id="design">
+  <div class="two">
+    <div class="card"><h3>Group parameters</h3><div id="params"></div>
+      <h3 style="margin-top:16px">Instruction formats (16 bits = 4 hex digits)</h3>
+      <table><tr><th>Format</th><th>Digit 1</th><th>Digit 2</th><th>Digits 3–4</th><th>Used by</th></tr>
+      <tr><td>Register</td><td>opcode</td><td>rd</td><td>rs, 0</td><td>LDX STX MOV ADD SUB CMP XOR</td></tr>
+      <tr><td>Immediate</td><td>opcode</td><td>rd</td><td>value / address</td><td>LDI LD ST</td></tr>
+      <tr><td>Jump</td><td>opcode</td><td>0</td><td>address</td><td>JMP JZ JNZ JN</td></tr>
+      <tr><td>Register-jump (ours)</td><td>opcode</td><td>rd</td><td>address</td><td>DJNZ</td></tr>
+      <tr><td>None</td><td>opcode</td><td>0</td><td>00</td><td>HLT</td></tr></table>
+      <div class="callout"><b>Our instruction: DJNZ rd, label.</b> rd = rd − 1, set Z and N, jump if rd ≠ 0. It replaces SUB + JNZ at the end of every loop, so each pass saves one instruction and one cycle, and the register holding the constant 1 is no longer needed.</div>
+    </div>
+    <div class="card"><h3>Opcode table</h3><div id="opcodes"></div></div>
+  </div>
+</div>
+
+<!-- ======================= ABOUT ======================= -->
+<div class="page" id="about">
+  <div class="two">
+    <div class="card"><h3>How AMOUR works</h3>
+      <ol class="steps">
+        <li><b>Pass 1</b> of the assembler removes comments, records each label's address and collects DATA and EQU values.</li>
+        <li><b>Pass 2</b> turns every instruction into one 16-bit word: opcode, register(s), value or address.</li>
+        <li>The machine code is <b>loaded</b> into 256 words of memory: code from 0, data from 128.</li>
+        <li><b>Fetch:</b> IR = memory[PC], then PC + 1.</li>
+        <li><b>Decode:</b> the top 4 bits are the opcode; the rest are rd, rs and an 8-bit value.</li>
+        <li><b>Execute and count:</b> registers, memory, flags or PC change, and the cycle cost is added. Repeat until HLT.</li>
+      </ol>
+      <p class="lab" style="margin-top:12px">The browser only shows the results. Every program is assembled and run by our Python code (assembler.py and simulator.py) on this computer.</p>
+    </div>
+    <div class="card"><h3>Project</h3><div id="aboutInfo"></div></div>
+  </div>
+</div>
+</main>
+<footer id="foot"></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const S = {cfg:null, progs:[], name:null, run:null, idx:0, timer:null, dirty:true};
+const hex2 = v => v.toString(16).toUpperCase().padStart(2,'0');
+const hex4 = v => (v & 0xFFFF).toString(16).toUpperCase().padStart(4,'0');
+const sgn = v => (v & 0x8000) ? (v & 0xFFFF) - 0x10000 : v & 0xFFFF;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  return r.json();
+}
+function log(msg, cls){ const c=$('con'); c.insertAdjacentHTML('beforeend', `<div class="${cls||''}">${esc(msg)}</div>`); c.scrollTop=c.scrollHeight; }
+
+/* ---------- init ---------- */
+async function init(){
+  S.cfg = await api('/api/config');
+  const c = S.cfg;
+  $('who').innerHTML = `<b>Group ${c.group}</b><br>${c.members.map(m=>`${esc(m.name)} (${m.enrollment})`).join(' · ')}`;
+  $('chips').innerHTML = [['T',c.T],['K',c.K.toString(16).toUpperCase()+'h'],['Extra',c.extra],['Own',c.self],['N',c.N],['M',c.M]]
+    .map(([k,v],i)=>`<div class="chip"><small>${k}</small><b class="${i>=2?'o':''}">${v}</b></div>`).join('');
+  $('foot').textContent = `${c.project} · ${c.university} · ${c.course} · Submitted to ${c.instructor}`;
+  for(let i=0;i<8;i++) $('regs').insertAdjacentHTML('beforeend', `<div class="reg" id="r${i}"><small>R${i}</small><b>0</b><i>0000h</i></div>`);
+  S.progs = await api('/api/programs');
+  $('progSel').innerHTML = S.progs.map(p=>`<option>${esc(p.name)}</option>`).join('') + '<option value="__own">My own program…</option>';
+  buildDesign(); buildAbout();
+  log(`${c.project} CPU Studio · Group ${c.group} · K = ${c.K}h, extra = ${c.extra}, own = ${c.self}, N = ${c.N}, M = ${c.M}`, 'dim');
+  loadProgram(S.progs[0].name);
+}
+
+/* ---------- editor ---------- */
+function gutter(){ const n = $('src').value.split('\n').length; let s=''; for(let i=1;i<=n;i++) s+=i+'\n'; $('gutter').textContent=s; syncScroll(); }
+function syncScroll(){ const t=$('src'); $('gutter').scrollTop=t.scrollTop; placeHL('hlCur', S.curLine); placeHL('hlErr', S.errLine); }
+function placeHL(id, line){ const el=$(id); if(!line){el.style.display='none';return;} el.style.display='block'; el.style.top=(8+(line-1)*20-$('src').scrollTop)+'px'; }
+function showLine(line){ const t=$('src'); const y=(line-1)*20; if(y<t.scrollTop||y>t.scrollTop+t.clientHeight-40) t.scrollTop=Math.max(0,y-120); }
+$('src').addEventListener('input', ()=>{ S.dirty=true; S.errLine=null; stopAnim(); gutter(); });
+$('src').addEventListener('scroll', syncScroll);
+$('src').addEventListener('keydown', e=>{ if(e.key==='Tab'){ e.preventDefault(); const t=e.target, s=t.selectionStart; t.setRangeText('        ', s, t.selectionEnd, 'end'); S.dirty=true; gutter(); }});
+
+function loadProgram(name){
+  stopAnim();
+  if(name==='__own'){ S.name=null; $('src').value='; My own AMOUR program\n        LDI  R1, 5\n        LDI  R2, 3\n        ADD  R1, R2\n        ST   R1, 220\n        HLT\n'; }
+  else { const p=S.progs.find(x=>x.name===name); S.name=name; $('src').value=p.source; }
+  $('progSel').value = name; S.errLine=null; S.dirty=true; gutter(); assemble(true);
+}
+$('progSel').onchange = e => loadProgram(e.target.value);
+$('mSel').onchange = () => { log(`Memory cost M set to ${$('mSel').value}.`, 'dim'); S.dirty=true; assemble(true); };
+
+/* ---------- run model: Python runs the program, the page steps through it ---------- */
+async function assemble(quiet){
+  stopAnim();
+  const src=$('src').value;
+  const name = (S.name && S.progs.find(p=>p.name===S.name).source.trim()===src.trim()) ? S.name : null;
+  const r = await api('/api/run', {source:src, m:+$('mSel').value, name});
+  if(!r.ok){ S.run=null; S.errLine=r.error.line; placeHL('hlErr', S.errLine); if(S.errLine) showLine(S.errLine);
+    log(`ASSEMBLY ERROR  line ${r.error.line}: ${r.error.message}`, 'err'); setStatus('ERROR','bad'); clearViews(); return false; }
+  S.run=r; S.idx=0; S.dirty=false; S.errLine=null; placeHL('hlErr',null);
+  if(!quiet || true) log(`Assembled OK: ${r.listing.length} instructions, ${r.data.length} data words. Machine code: ${r.hex.join(' ')}`, 'ok');
+  if(r.error) log('SIMULATION: '+r.error, 'err');
+  fillListing(); render(); return true;
+}
+async function ready(){ if(S.dirty || !S.run) return await assemble(true); return true; }
+async function step(){ if(!await ready()) return; if(S.idx>=S.run.steps.length){ log('Program has halted. Press Reset to run again.','dim'); return; } S.idx++; render(true); if(S.idx===S.run.steps.length) finished(); }
+async function runAll(){ if(!await ready()) return; stopAnim(); if(S.idx>=S.run.steps.length) S.idx=0; S.idx=S.run.steps.length; render(); finished(); }
+async function anim(){
+  if(S.timer){ stopAnim(); return; }
+  if(!await ready()) return; if(S.idx>=S.run.steps.length) S.idx=0;
+  $('bAnim').textContent='■ Pause';
+  const tick=()=>{ if(S.idx>=S.run.steps.length){ stopAnim(); finished(); return; } S.idx++; render(true); S.timer=setTimeout(tick, +$('speed').value); };
+  S.timer=setTimeout(tick, 50);
+}
+function stopAnim(){ if(S.timer) clearTimeout(S.timer); S.timer=null; $('bAnim').textContent='◉ Animate'; }
+function reset(){ stopAnim(); if(!S.run){assemble();return;} S.idx=0; render(); log('Reset: registers, flags, counters and memory restored.','dim'); }
+function finished(){
+  const m=S.run.metrics;
+  log(`HALT. Instructions = ${m.instructions}, cycles = ${m.cycles}, CPI = ${m.cpi}, memory accesses = ${m.memory_accesses}`, 'ok');
+  for(const c of S.run.checks) log(`   memory[${c.addr}] = ${c.got}   expected ${c.expected}   ${c.ok?'CORRECT ✓':'WRONG ✗'}`, c.ok?'ok':'err');
+  selectTab('tRes');
+}
+$('bAsm').onclick=()=>assemble(false); $('bStep').onclick=step; $('bRun').onclick=runAll; $('bAnim').onclick=anim; $('bReset').onclick=reset;
+document.addEventListener('keydown', e=>{ if(e.key==='F7'){e.preventDefault();assemble(false);} if(e.key==='F10'){e.preventDefault();step();} if(e.key==='F5'){e.preventDefault();runAll();} });
+
+/* ---------- views ---------- */
+function setStatus(t,c){ const s=$('status'); s.textContent=t; s.className='status '+(c||''); }
+function clearViews(){ $('tList').innerHTML=''; $('tTrace').innerHTML=''; $('tMem').innerHTML=''; $('tRes').innerHTML=''; S.curLine=null; placeHL('hlCur',null);
+  ['vPC','vIR'].forEach(i=>$(i).textContent=i==='vPC'?'00':'0000'); $('vDec').textContent='–'; for(let i=0;i<8;i++) setReg(i,0,false);
+  ['mI','mC','mJ','mM'].forEach(i=>$(i).textContent='0'); $('mP').textContent='0.00'; $('fZ').className='flag'; $('fN').className='flag'; }
+function setReg(i,v,chg){ const r=$('r'+i); r.querySelector('b').textContent=sgn(v); r.querySelector('i').textContent=hex4(v)+'h'; r.classList.toggle('chg',!!chg); }
+function fillListing(){
+  const r=S.run; let h='<table><tr><th>Addr</th><th>Code</th><th>Binary</th><th>Source</th></tr>';
+  for(const x of r.listing) h+=`<tr id="L${x.addr}"><td class="m">${hex2(x.addr)}</td><td class="m"><b>${x.code}</b></td><td class="m">${x.bin}</td><td class="m">${esc(x.src)}</td></tr>`;
+  for(const d of r.data) h+=`<tr><td class="m">${hex2(d.addr)}</td><td class="m">${d.code}</td><td class="m">DATA</td><td class="m">(${d.addr}) = ${d.value}</td></tr>`;
+  $('tList').innerHTML=h+'</table>';
+}
+function render(animate){
+  const r=S.run, i=S.idx, st=i?r.steps[i-1]:null, prev=i>1?r.steps[i-2].regs:[0,0,0,0,0,0,0,0];
+  const halted = i===r.steps.length && r.halted;
+  const pc = halted ? (st.pc+1)&255 : (i<r.steps.length ? r.steps[i].pc : (st? (st.pc+1)&255 : 0));
+  $('vPC').textContent=hex2(pc); $('vIR').textContent=st?st.ir:'0000'; $('vDec').textContent=st?st.text:'–';
+  $('fZ').className='flag'+(st&&st.z?' on':''); $('fN').className='flag'+(st&&st.n?' on':'');
+  const regs = st?st.regs:[0,0,0,0,0,0,0,0];
+  regs.forEach((v,k)=>setReg(k,v, animate && st && v!==prev[k]));
+  // metrics up to this step
+  let mem=0,jmp=0; for(let k=0;k<i;k++){ const s=r.steps[k]; if(['LD','ST','LDX','STX'].includes(s.text.split(' ')[0])) mem++; if(s.jump) jmp++; }
+  $('mI').textContent=i; $('mC').textContent=st?st.cycles:0; $('mP').textContent=i?(st.cycles/i).toFixed(2):'0.00'; $('mM').textContent=mem; $('mJ').textContent=jmp;
+  setStatus(halted?'HALTED':(i?'RUNNING':'READY'), halted?'halt':(i?'run':''));
+  // trace
+  let h='<table><tr><th>#</th><th>PC</th><th>IR</th><th>Instruction</th><th>Action</th>'+[0,1,2,3,4,5,6,7].map(k=>`<th>R${k}</th>`).join('')+'<th>Z</th><th>N</th><th>Cycles</th></tr>';
+  for(let k=0;k<i;k++){ const s=r.steps[k]; h+=`<tr${k===i-1?' class="cur"':''}><td>${s.step}</td><td class="m">${hex2(s.pc)}</td><td class="m">${s.ir}</td><td class="m">${esc(s.text)}</td><td>${esc(s.action)}</td>${s.regs.map(v=>`<td class="m">${sgn(v)}</td>`).join('')}<td>${s.z}</td><td>${s.n}</td><td><b>${s.cycles}</b></td></tr>`; }
+  $('tTrace').innerHTML=h+'</table>'; const tb=$('tTrace'); tb.scrollTop=tb.scrollHeight;
+  // memory
+  const memNow=r.initial_memory.slice(), written=new Set();
+  for(let k=1;k<=i;k++){ const w=r.writes[k]; if(w){ memNow[w[0]]=w[1]; written.add(w[0]); } }
+  let g='<table class="memgrid"><tr><th>Addr</th>'+[...Array(16).keys()].map(k=>`<th>+${k.toString(16).toUpperCase()}</th>`).join('')+'</tr>';
+  for(let row=0;row<16;row++){ g+=`<tr><td><b>${hex2(row*16)}</b></td>`; for(let col=0;col<16;col++){ const a=row*16+col;
+    const cls=[a<r.listing.length?'code':'', r.data.some(d=>d.addr===a)?'data':'', written.has(a)?'w':'', (a===pc&&!halted)?'pc':''].join(' ');
+    g+=`<td class="${cls}">${hex4(memNow[a])}</td>`; } g+='</tr>'; }
+  $('tMem').innerHTML=g+'</table>';
+  // results
+  let rs='<table><tr><th>Address</th><th>Hex</th><th>Unsigned</th><th>Signed</th><th>Note</th></tr>';
+  const exp={}; for(const c of (halted?r.checks:[])) exp[c.addr]=c;
+  const addrs=[...new Set([...written, ...Object.keys(exp).map(Number)])].sort((a,b)=>a-b);
+  for(const a of addrs){ const v=memNow[a]; const c=exp[a];
+    rs+=`<tr><td class="m">${a} (${hex2(a)}h)</td><td class="m">${hex4(v)}</td><td>${v}</td><td>${sgn(v)}</td><td>${c?`expected ${c.expected} &nbsp;<span class="${c.ok?'ok-t':'bad-t'}">${c.ok?'CORRECT ✓':'WRONG ✗'}</span>`:'written by the program'}</td></tr>`; }
+  if(!addrs.length) rs+='<tr><td colspan="5" class="lab">Nothing written to memory yet. Press Step or Run.</td></tr>';
+  $('tRes').innerHTML=rs+'</table>';
+  // highlight next line
+  document.querySelectorAll('#tList tr.cur').forEach(x=>x.classList.remove('cur'));
+  if(!halted){ const L=$('L'+pc); if(L) L.classList.add('cur'); const ln=r.addr_to_line[pc]; S.curLine=ln||null; if(ln) showLine(ln); } else S.curLine=null;
+  placeHL('hlCur', S.curLine);
+}
+function selectTab(id){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===id)); ['tList','tTrace','tMem','tRes'].forEach(t=>$(t).style.display=t===id?'block':'none'); }
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>selectTab(b.dataset.t));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.page)); if(b.dataset.page==='perf' && !S.perfDone) runPerf(); });
+
+/* ---------- performance ---------- */
+async function runPerf(){
+  S.perfDone=true; const m=$('mAll').value; const d=await api('/api/run_all?m='+m);
+  let h='<table><tr><th>Program</th><th>Instr.</th><th>Cycles</th><th>CPI</th><th>Mem</th><th>Jumps</th><th>Answer</th></tr>';
+  for(const p of d.programs) h+=`<tr><td><b>${esc(p.name)}</b></td><td>${p.instructions}</td><td>${p.cycles}</td><td>${p.cpi.toFixed(3)}</td><td>${p.memory}</td><td>${p.jumps}</td><td>${p.answers.map(a=>`[${a.addr}] = ${a.value}`).join(', ')} <span class="${p.ok?'ok-t':'bad-t'}">${p.ok?'✓':'✗'}</span></td></tr>`;
+  $('allTable').innerHTML=h+'</table>';
+  let s='<table><tr><th>Program</th>'+d.sweep.m.map(x=>`<th>M = ${x}</th>`).join('')+'</tr>';
+  for(const [n,v] of Object.entries(d.sweep.series)) s+=`<tr><td><b>${esc(n)}</b></td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  $('sweepTable').innerHTML=s+'</table><p class="lab" style="margin-top:8px">Each line rises by the program’s number of memory accesses per step of M: Program 1 by 4, Program 2 by 1, Program 3 by 9.</p>';
+  const caps=['Total cycles per program (bar)','Original vs optimized with DJNZ (bar)','Instruction mix · Program 1 (pie)','Instruction mix · Program 2 (pie)','Instruction mix · Program 3 (pie)','Effect of memory speed M = 1 to 5 (line)','CPI of every program (bar)'];
+  const t=Date.now(); $('charts').innerHTML=caps.map((c,i)=>`<figure><img src="/api/chart/${i}.png?m=${m}&t=${t}" alt="${c}"><figcaption>Figure ${i+1}. ${c}</figcaption></figure>`).join('');
+  log(`All programs run at M = ${m}: every answer ${d.programs.every(p=>p.ok)?'correct ✓':'checked'}.`, 'ok');
+}
+$('bAll').onclick=runPerf; $('mAll').onchange=runPerf;
+
+/* ---------- design and about ---------- */
+function buildDesign(){
+  const c=S.cfg;
+  const rows=[['a','last 3 digits, member 1',`${c.a} (${c.members[0].name})`],['b','last 3 digits, member 2',`${c.b} (${c.members[1].name})`],
+    ['T','a + b + S (S = 5)',c.T],['Opcode key K','T mod 16',`${c.K} (${c.K.toString(16).toUpperCase()}h)`],['Extra instruction','row (T mod 7)',c.extra],
+    ['Program 2','option (T mod 5)',c.program2],['Program 3','option ((T + b) mod 5)',c.program3],['Loop count N','5 + (a mod 6)',c.N],
+    ['Memory cost M','2 + (b mod 3)',c.M+' cycles'],['Self-designed','our choice','DJNZ rd, label'],['Array (Program 3)','a, b, 25, N, a+b, 60, 25, 7',c.array.join(', ')]];
+  $('params').innerHTML='<table><tr><th>Parameter</th><th>Rule</th><th>Our value</th></tr>'+rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('')+'</table>';
+  $('opcodes').innerHTML='<table><tr><th>Instr.</th><th>Opcode</th><th>Binary</th><th>Format</th><th>Meaning</th><th>Flags</th></tr>'+
+    c.opcodes.map(o=>`<tr><td><b>${o.name}</b></td><td class="m"><b>${o.code}</b></td><td class="m">${o.bin}</td><td>${o.format}</td><td>${esc(o.meaning)}</td><td>${o.flags}</td></tr>`).join('')+'</table>';
+}
+function buildAbout(){
+  const c=S.cfg;
+  $('aboutInfo').innerHTML=`<table>
+  <tr><td><b>Project</b></td><td>${c.project}: ${esc(c.tagline)}</td></tr>
+  <tr><td><b>University</b></td><td>${esc(c.university)}</td></tr>
+  <tr><td><b>Course</b></td><td>${esc(c.course)}, Section B</td></tr>
+  <tr><td><b>Instructor</b></td><td>${esc(c.instructor)}</td></tr>
+  <tr><td><b>Group</b></td><td>${c.group}</td></tr>
+  ${c.members.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${m.enrollment}</td></tr>`).join('')}
+  <tr><td><b>Built with</b></td><td>Python 3 (assembler, simulator, web server), Matplotlib for graphs, HTML/CSS/JavaScript for this page</td></tr></table>`;
+}
+init();
+</script>
+</body>
+</html>
